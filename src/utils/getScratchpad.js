@@ -32,5 +32,5 @@ export const convertLiveblocksToScratchPad = (liveblocks) => {
   )
   scratchPad.categories = found ? categories : [...categories, { name: categoryName, notes }]
 
-  return base
+  return scratchPad
 }

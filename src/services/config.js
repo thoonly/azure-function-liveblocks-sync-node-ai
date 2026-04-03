@@ -6,6 +6,7 @@ const connectionString = process.env.AZURE_APP_CONFIG_CONNECTION_STRING
 
 export async function loadAzureConfig() {
   const settings = await load(connectionString, {
+    replicaDiscoveryEnabled: false,
     selectors: [
       {
         keyFilter: 'BE_JwtM2MStrategy:SecretKey',

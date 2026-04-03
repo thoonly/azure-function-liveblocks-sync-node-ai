@@ -13,8 +13,6 @@ export function getCustomToken(config, userId) {
   if (!clientSecret) {
     throw new Error('BE_JwtM2MStrategy:SecretKey is not set in config')
   }
-  console.log('clientSecret', clientSecret)
-
   if (!userId) {
     throw new Error('userId is required')
   }

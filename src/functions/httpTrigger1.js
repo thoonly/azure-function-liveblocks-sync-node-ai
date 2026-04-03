@@ -1,6 +1,6 @@
 import { app } from '@azure/functions';
 
-app.http('httpTrigger1', {
+app.http('health', {
     methods: ['GET', 'POST'],
     authLevel: 'anonymous',
     handler: async (request, context) => {
