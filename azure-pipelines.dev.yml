@@ -1,0 +1,42 @@
+variables:
+  appServiceName: 'nn-dev-ciq-debounce-engine'        # ชื่อ Function App บน Azure
+  azureSubscription: 'nnc2-dev-arm'       # ชื่อ Service Connection ใน Azure DevOps
+  nodeVersion: '22.x'
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  # ติดตั้ง Node.js
+  - task: UseNode@0
+    inputs:
+      versionSpec: '$(nodeVersion)'
+    displayName: 'Install Node.js $(nodeVersion)'
+
+  # ติดตั้ง production dependencies เท่านั้น
+  - script: |
+      npm install
+    displayName: 'Install dependencies'
+
+  # บีบอัดไฟล์ (ยกเว้น local.settings.json และไฟล์ dev)
+  - task: ArchiveFiles@2
+    inputs:
+      rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+      replaceExistingArchive: true
+      excludePaths: |
+        local.settings.json
+        .git
+        .vscode
+    displayName: 'Archive files'
+
+  # Deploy ขึ้น Azure Function App
+  - task: AzureFunctionApp@1
+    inputs:
+      azureSubscription: '$(azureSubscription)'
+      appType: 'functionAppLinux'
+      appName: '$(appServiceName)'
+      package: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+    displayName: 'Deploy to Azure Function App'
