@@ -6,15 +6,24 @@ export const convertLiveblocksToScratchPad = (liveblocks) => {
   }
 
   const notes = Object.values(liveblocks?.whiteboard?.meshList ?? {})
-    .filter(item => item.entityType === "PostIt")
+    .filter(item => item.entityType === "PostIt" || item.entityType === "Text")
     .sort((a, b) => a.order - b.order)
-    .map(postIt => ({
-      tag: colorTagMap[postIt?.color] ?? "Note",
-      note_title: "PostIt",
-      note_desc: postIt?.content,
-      updated_by: postIt?.updatedBy,
-      updated_at: postIt?.updatedAt
-    }))
+    .map(item => item.entityType === "Text"
+      ? {
+          tag: "Text",
+          note_title: "Text",
+          note_desc: item?.content,
+          updated_by: item?.updatedBy,
+          updated_at: item?.updatedAt
+        }
+      : {
+          tag: colorTagMap[item?.color] ?? "Note",
+          note_title: "PostIt",
+          note_desc: item?.content,
+          updated_by: item?.updatedBy,
+          updated_at: item?.updatedAt
+        }
+    )
 
   const base = { left_data: { scratch_pad: { tags: [], categories: [] } } }
   const scratchPad = base.left_data.scratch_pad

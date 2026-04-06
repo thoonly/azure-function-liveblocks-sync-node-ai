@@ -30,16 +30,16 @@ const sendToNodeAIApi = async (payload, { roomId, accessToken }) => {
 }
 
 const { handler: workflowHandler } = serve(
-  async (workflowContext) => {
-    const { roomId, accessToken, body } = workflowContext.requestPayload
-    await workflowContext.run('process-update', async () => {
+  async (context) => {
+    const { roomId, accessToken, body } = context.requestPayload
+    await context.run('process-update', async () => {
       await sendToNodeAIApi(body, { roomId, accessToken })
     })
   },
   { receiver }
 )
 
-app.http('unStashWorkflow', {
+app.http('upStashWorkflow', {
   methods: ['POST'],
   authLevel: 'anonymous', // must be anonymous — QStash calls this endpoint directly
   route: 'trigger-workflow/{roomId}',
